@@ -1,0 +1,14 @@
+# Environment variables
+backend/.env
+
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Node
+frontend/node_modules/
+
+# OS
+.DS_Store

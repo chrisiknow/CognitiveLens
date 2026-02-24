@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+/* ── Theme tokens ───────────────────────────────────── */
+:root {
+  --bg-gradient:        linear-gradient(150deg, #eef2ff 0%, #f8fafc 45%, #f0f9ff 100%);
+  --card-bg:            rgba(255, 255, 255, 0.78);
+  --card-border:        rgba(255, 255, 255, 0.72);
+  --card-shadow:        0 2px 20px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.9);
+  --card-shadow-hover:  0 4px 28px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.9);
+  --header-bg:          rgba(255, 255, 255, 0.72);
+  --header-border:      rgba(0, 0, 0, 0.06);
+  --text-primary:       #1d1d1f;
+  --text-muted:         #aeaeb2;
+  --text-body:          #3a3a3c;
+  --input-bg:           rgba(0, 0, 0, 0.02);
+  --input-border:       rgba(0, 0, 0, 0.08);
+  --input-text:         #1d1d1f;
+  --placeholder:        #c7c7cc;
+  --cue-bg:             rgba(0, 113, 227, 0.05);
+  --divider:            rgba(0, 0, 0, 0.09);
+  --separator:          rgba(0, 0, 0, 0.05);
+  --empty-bg:           rgba(0, 0, 0, 0.018);
+  --empty-border:       rgba(0, 0, 0, 0.1);
+  --error-bg:           rgba(255, 59, 48, 0.07);
+  --error-border:       rgba(255, 59, 48, 0.18);
+  --error-text:         #bf3528;
+  --pq-bg:              rgba(40, 167, 69, 0.05);
+  --pq-border:          rgba(40, 167, 69, 0.14);
+  --future-text:        #5b21b6;
+  --future-border:      rgba(124, 58, 237, 0.08);
+}
+
+html.dark {
+  --bg-gradient:        linear-gradient(150deg, #0a0e1a 0%, #0d1117 45%, #0a0d18 100%);
+  --card-bg:            rgba(255, 255, 255, 0.055);
+  --card-border:        rgba(255, 255, 255, 0.1);
+  --card-shadow:        0 2px 20px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+  --card-shadow-hover:  0 4px 28px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.07);
+  --header-bg:          rgba(10, 14, 26, 0.85);
+  --header-border:      rgba(255, 255, 255, 0.07);
+  --text-primary:       #f5f5f7;
+  --text-muted:         #636366;
+  --text-body:          #d1d1d6;
+  --input-bg:           rgba(255, 255, 255, 0.05);
+  --input-border:       rgba(255, 255, 255, 0.1);
+  --input-text:         #f5f5f7;
+  --placeholder:        #48484a;
+  --cue-bg:             rgba(0, 113, 227, 0.14);
+  --divider:            rgba(255, 255, 255, 0.08);
+  --separator:          rgba(255, 255, 255, 0.06);
+  --empty-bg:           rgba(255, 255, 255, 0.03);
+  --empty-border:       rgba(255, 255, 255, 0.1);
+  --error-bg:           rgba(255, 59, 48, 0.1);
+  --error-border:       rgba(255, 59, 48, 0.25);
+  --error-text:         #ff6b6b;
+  --pq-bg:              rgba(40, 167, 69, 0.08);
+  --pq-border:          rgba(40, 167, 69, 0.2);
+  --future-text:        #a78bfa;
+  --future-border:      rgba(167, 139, 250, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.35s ease, color 0.2s ease;
+}
+
+/* ── Cards ─────────────────────────────────────────── */
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 18px;
+  transition: box-shadow 0.2s ease, background 0.35s ease, border-color 0.35s ease;
+}
+
+.glass-card:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* ── Header ─────────────────────────────────────────── */
+.glass-header {
+  background: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--header-border);
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.btn-primary {
+  background: #0071e3;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #0077ed;
+  transform: translateY(-0.5px);
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.32);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  background: #006bda;
+}
+
+.btn-primary:disabled {
+  background: #b0c4de;
+  cursor: not-allowed;
+}
+
+html.dark .btn-primary:disabled {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn-secondary {
+  background: rgba(0, 113, 227, 0.07);
+  color: #0071e3;
+  border: 1px solid rgba(0, 113, 227, 0.2);
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html.dark .btn-secondary {
+  background: rgba(41, 151, 255, 0.1);
+  color: #2997ff;
+  border-color: rgba(41, 151, 255, 0.22);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(0, 113, 227, 0.12);
+  border-color: rgba(0, 113, 227, 0.3);
+}
+
+html.dark .btn-secondary:hover:not(:disabled) {
+  background: rgba(41, 151, 255, 0.16);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Theme toggle ───────────────────────────────────── */
+.btn-toggle {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.btn-toggle:hover {
+  background: rgba(0, 113, 227, 0.08);
+  border-color: rgba(0, 113, 227, 0.2);
+  color: #0071e3;
+}
+
+/* ── Inputs ─────────────────────────────────────────── */
+.notes-textarea {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--input-text);
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  line-height: 1.65;
+  outline: none;
+}
+
+.notes-textarea:focus {
+  border-color: rgba(0, 113, 227, 0.4);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08);
+  background: var(--card-bg);
+}
+
+.notes-textarea::placeholder {
+  color: var(--placeholder);
+}
+
+/* ── Typography ─────────────────────────────────────── */
+.section-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+}
+
+/* ── Content items ──────────────────────────────────── */
+.bullet-item {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-body);
+  line-height: 1.65;
+  padding: 3px 0;
+}
+
+.bullet-dot {
+  color: #0071e3;
+  font-size: 18px;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
+.cue-item {
+  font-size: 13px;
+  color: var(--text-body);
+  padding: 8px 12px;
+  background: var(--cue-bg);
+  border-radius: 8px;
+  border-left: 2px solid #0071e3;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* ── Layout helpers ─────────────────────────────────── */
+.cornell-divider {
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--divider) 15%,
+    var(--divider) 85%,
+    transparent
+  );
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+/* ── Animations ─────────────────────────────────────── */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeSlideIn 0.3s ease forwards;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.spinner-blue {
+  border-color: rgba(0, 113, 227, 0.25);
+  border-top-color: #0071e3;
+}
