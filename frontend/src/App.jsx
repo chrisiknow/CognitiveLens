@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import './index.css'
 
@@ -60,6 +60,21 @@ export default function App() {
   const [isGenSummary, setIsGenSummary] = useState(false)
   const [error, setError]           = useState(null)
   const [isDark, setIsDark]         = useState(false)
+  const [sensorData, setSensorData] = useState(null)
+
+  useEffect(() => {
+    async function fetchSensor() {
+      try {
+        const { data } = await axios.get('/api/sensor-data')
+        setSensorData(data)
+      } catch {
+        // no data yet — keep null
+      }
+    }
+    fetchSensor()
+    const id = setInterval(fetchSensor, 30000)
+    return () => clearInterval(id)
+  }, [])
 
   function toggleDark() {
     const next = !isDark
@@ -288,7 +303,54 @@ export default function App() {
           </div>{/* end left column */}
 
           {/* ── RIGHT COLUMN: Study Support ─────────────────────────── */}
-          <div style={{ position: 'sticky', top: 76 }}>
+          <div style={{ position: 'sticky', top: 76, display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+            {/* Study Space Monitor */}
+            <div className="glass-card" style={{ padding: 24 }}>
+              <Label>Live · Raspberry Pi</Label>
+              <h2 className="section-title" style={{ marginBottom: 16 }}>Study Space Monitor</h2>
+              {!sensorData ? (
+                <EmptyState icon="⬡" text="Waiting for sensor data from Raspberry Pi…" />
+              ) : (
+                <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+
+                  {/* Overall score */}
+                  <div style={{ textAlign: 'center', padding: '10px 0 6px' }}>
+                    <div style={{
+                      fontSize: 36, fontWeight: 700, letterSpacing: '-0.04em',
+                      color: sensorData.overall_score >= 7 ? '#28a745'
+                           : sensorData.overall_score >= 4 ? '#d97706' : '#dc3545',
+                    }}>
+                      {sensorData.overall_score}<span style={{ fontSize: 16, fontWeight: 400, color: 'var(--text-muted)' }}>/10</span>
+                    </div>
+                    <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 0 0', letterSpacing: '-0.01em' }}>
+                      Overall Study Space Score
+                    </p>
+                  </div>
+
+                  <div style={{ borderTop: '1px solid var(--separator)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {[
+                      { label: 'eCO₂', value: `${sensorData.eco2} ppm` },
+                      { label: 'TVOC', value: `${sensorData.tvoc} ppb` },
+                      { label: 'Air Quality (AQI)', value: ['', 'Excellent', 'Good', 'Moderate', 'Poor', 'Unhealthy'][sensorData.aqi] ?? sensorData.aqi },
+                      { label: 'Clutter Score', value: `${sensorData.clutter_score}/10` },
+                    ].map(({ label, value }) => (
+                      <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>{value}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {sensorData.clutter_reason && (
+                    <p style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.55, margin: 0, fontStyle: 'italic' }}>
+                      "{sensorData.clutter_reason}"
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div className="glass-card" style={{ padding: 24 }}>
               <Label>AI-Powered</Label>
               <h2 className="section-title" style={{ marginBottom: 20 }}>Study Support</h2>
@@ -359,7 +421,7 @@ export default function App() {
                 </div>
               )}
             </div>
-          </div>
+          </div>{/* end right column */}
 
         </div>{/* end grid */}
       </div>

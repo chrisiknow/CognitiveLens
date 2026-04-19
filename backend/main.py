@@ -26,6 +26,18 @@ class NotesInput(BaseModel):
     notes_text: str
 
 
+class SensorData(BaseModel):
+    eco2: int
+    tvoc: int
+    aqi: int
+    clutter_score: int
+    clutter_reason: str
+    overall_score: int
+
+
+latest_sensor_data: dict | None = None
+
+
 def parse_json_response(text: str) -> dict:
     """Strip any markdown fences and parse JSON."""
     text = text.strip()
@@ -111,3 +123,19 @@ Notes:
     except Exception as e:
         print(f"[POST /ai_summary] Error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/sensor-data")
+async def post_sensor_data(data: SensorData):
+    global latest_sensor_data
+    latest_sensor_data = data.model_dump()
+    print(f"[POST /sensor-data] eCO2={data.eco2} TVOC={data.tvoc} AQI={data.aqi} "
+          f"Clutter={data.clutter_score} Overall={data.overall_score}")
+    return {"status": "ok"}
+
+
+@app.get("/sensor-data")
+async def get_sensor_data():
+    if latest_sensor_data is None:
+        raise HTTPException(status_code=404, detail="No sensor data yet")
+    return latest_sensor_data
