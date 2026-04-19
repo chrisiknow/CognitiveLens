@@ -32,11 +32,6 @@ client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 i2c = busio.I2C(board.SCL, board.SDA)
 ens = adafruit_ens160.ENS160(i2c, address=0x53)
 
-picam2 = Picamera2()
-picam2.configure(picam2.create_still_configuration())
-picam2.start()
-time.sleep(2)  # camera warm-up
-
 app = FastAPI(title="CognitiveLens Pi Server")
 app.add_middleware(
     CORSMiddleware,
@@ -54,10 +49,34 @@ def _read_air_quality() -> dict:
 
 
 def _capture_image_b64() -> str:
-    stream = io.BytesIO()
-    picam2.capture_file(stream, format="jpeg")
-    stream.seek(0)
-    return base64.b64encode(stream.read()).decode("utf-8")
+    result = {}
+    error = {}
+    done = threading.Event()
+
+    def _capture():
+        cam = Picamera2()
+        try:
+            cam.configure(cam.create_still_configuration())
+            cam.start()
+            time.sleep(2)  # warm-up
+            stream = io.BytesIO()
+            cam.capture_file(stream, format="jpeg")
+            stream.seek(0)
+            result["data"] = base64.b64encode(stream.read()).decode("utf-8")
+        except Exception as e:
+            error["exc"] = e
+        finally:
+            cam.stop()
+            cam.close()
+            done.set()
+
+    t = threading.Thread(target=_capture, daemon=True)
+    t.start()
+    if not done.wait(timeout=30):
+        raise TimeoutError("Camera capture timed out after 30 seconds")
+    if "exc" in error:
+        raise error["exc"]
+    return result["data"]
 
 
 def _score_clutter(image_b64: str) -> dict:
