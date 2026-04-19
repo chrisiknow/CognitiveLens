@@ -61,6 +61,7 @@ export default function App() {
   const [error, setError]           = useState(null)
   const [isDark, setIsDark]         = useState(false)
   const [sensorData, setSensorData] = useState(null)
+  const [isScanning, setIsScanning] = useState(false)
 
   useEffect(() => {
     async function fetchSensor() {
@@ -75,6 +76,23 @@ export default function App() {
     const id = setInterval(fetchSensor, 30000)
     return () => clearInterval(id)
   }, [])
+
+  async function handleScanNow() {
+    if (isScanning) return
+    setIsScanning(true)
+    try {
+      // POST to Pi directly (proxied via /pi → raspberrypi.local:8001)
+      // Blocks until the Pi finishes the full scan (~10-15s)
+      await axios.post('/pi/scan', {}, { timeout: 60000 })
+      // Pi has already posted fresh data to the Mac backend — fetch it now
+      const { data } = await axios.get('/api/sensor-data')
+      setSensorData(data)
+    } catch (err) {
+      console.error('Scan failed:', err)
+    } finally {
+      setIsScanning(false)
+    }
+  }
 
   function toggleDark() {
     const next = !isDark
@@ -308,7 +326,17 @@ export default function App() {
             {/* Study Space Monitor */}
             <div className="glass-card" style={{ padding: 24 }}>
               <Label>Live · Raspberry Pi</Label>
-              <h2 className="section-title" style={{ marginBottom: 16 }}>Study Space Monitor</h2>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <h2 className="section-title" style={{ margin: 0 }}>Study Space Monitor</h2>
+                <button
+                  className="btn-secondary"
+                  onClick={handleScanNow}
+                  disabled={isScanning}
+                  style={{ fontSize: 12, padding: '5px 12px' }}
+                >
+                  {isScanning ? <><span className="spinner spinner-blue" />Scanning…</> : 'Scan Now'}
+                </button>
+              </div>
               {!sensorData ? (
                 <EmptyState icon="⬡" text="Waiting for sensor data from Raspberry Pi…" />
               ) : (
