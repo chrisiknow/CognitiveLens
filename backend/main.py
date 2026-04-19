@@ -1,6 +1,7 @@
 import os
 import json
 
+from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -35,7 +36,7 @@ class SensorData(BaseModel):
     overall_score: int
 
 
-latest_sensor_data: dict | None = None
+latest_sensor_data: Optional[dict] = None
 
 
 def parse_json_response(text: str) -> dict:
