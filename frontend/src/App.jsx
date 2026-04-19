@@ -79,16 +79,14 @@ export default function App() {
 
   async function handleScanNow() {
     if (isScanning) return
+    console.log('[scan] Scan Now clicked — posting to /api/pi/scan')
     setIsScanning(true)
     try {
-      // POST to Pi directly (proxied via /pi → raspberrypi.local:8001)
-      // Blocks until the Pi finishes the full scan (~10-15s)
-      await axios.post('/pi/scan', {}, { timeout: 60000 })
-      // Pi has already posted fresh data to the Mac backend — fetch it now
-      const { data } = await axios.get('/api/sensor-data')
-      setSensorData(data)
+      const scanRes = await axios.post('/api/pi/scan', {}, { timeout: 60000 })
+      console.log('[scan] Pi scan complete', scanRes.data)
+      setSensorData(scanRes.data)
     } catch (err) {
-      console.error('Scan failed:', err)
+      console.error('[scan] failed', err?.response?.status, err?.message)
     } finally {
       setIsScanning(false)
     }

@@ -8,15 +8,15 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
+      '/api/pi': {
+        target: piHost,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/pi/, ''),
+      },
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-      '/pi': {
-        target: piHost,
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/pi/, ''),
       },
     },
   },
